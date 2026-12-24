@@ -91,7 +91,7 @@ Limitaciones previstas en esta versión:
 
 ## Preguntas para definir
 
-- [ ] ¿Los botones rápidos tienen que permitir cargar la cantidad (por ejemplo, 4½ de masa)?
+- [x] ¿Los botones rápidos tienen que permitir cargar la cantidad (por ejemplo, 4½ de masa)? No: la cantidad se carga solo al escribir el ítem a mano.
 - [ ] ¿Faltan o sobran ítems en los botones rápidos?
 - [ ] ¿El que abre también necesita anotar cosas durante el día?
 - [ ] ¿Hace falta una nota libre, como "mañana hacemos muesli juntos"?

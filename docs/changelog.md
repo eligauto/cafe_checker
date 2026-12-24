@@ -1,0 +1,68 @@
+# Registro de cambios y decisiones
+
+Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o cuestionarlo más adelante. Cada decisión tiene un ID (por ejemplo, D7) para citarla. Las preguntas abiertas están en [PRD.md](PRD.md) y el estado de los criterios en [acceptance.md](acceptance.md).
+
+"Quién" indica quién la tomó: **equipo** es una decisión ya confirmada; **Claude** es una propuesta aplicada que todavía se puede revisar sin discusión previa.
+
+## T1. Harness del proyecto
+
+24/12/2026 · `a4fc2d1`, `707a690`
+
+**Cambios:** PRD en Markdown, 18 criterios de aceptación con ID, reglas en `CLAUDE.md`, `scripts/check.sh` con un hook que lo corre al terminar cada turno, permisos y el comando `/criterio`.
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D1 | Monorepo con pnpm (`apps/web`, `apps/api`) | Un solo repo y un solo comando de verificación | Claude | Si la web y la API se publican por separado y el monorepo molesta |
+| D2 | El control de duplicados es por lista | "Cut tomatoes" está en las dos | Claude | Si en la cocina un ítem no debería estar listo y pendiente a la vez |
+| D3 | "Pancake of the day" es solo un botón rápido | El PRD lo deja fuera y también lo lista como botón | Claude | Al diseñar la rotación de sabores |
+| D4 | La hora del café es `Europe/Copenhagen` | El café está en Copenhague | Equipo | Si se usa en otro local |
+| D5 | Conventional Commits, mensajes en inglés | Historial legible | Equipo | |
+
+## T2. Base del proyecto
+
+24/12/2026 · `38892ea`
+
+**Cambios:** API en NestJS con `/api/health`, web en React con Vite, PostgreSQL en Docker y la tabla de ítems con su migración.
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D6 | Drizzle como ORM | Liviano y permite definir en SQL los índices contra duplicados | Claude | Antes de que haya muchas consultas; después cuesta más cambiarlo |
+| D7 | TypeScript 6.0 en lugar de 7 | `typescript-eslint` todavía no soporta la 7 | Claude | Cuando la soporte |
+| D8 | Reemplazada por D14: los tests usaban la base de desarrollo | | Claude | |
+
+## T3. Contraseña compartida (G4)
+
+24/12/2026 · `c57e92a`
+
+**Cambios:** login con contraseña, sesión por cookie, todas las rutas protegidas salvo login y salud, y pantalla de ingreso.
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D9 | Una contraseña de equipo en `APP_PASSWORD`, sin usuarios | Alcanza para el MVP | Equipo | Al sumar usuarios y roles |
+| D10 | La sesión dura 90 días y no se guarda en el servidor | Se escribe la contraseña pocas veces y no hace falta una tabla | Claude | Si hay que cerrar la sesión de un solo celular |
+| D11 | Cambiar la contraseña cierra todas las sesiones | Sirve cuando alguien deja el equipo | Claude | Al sumar usuarios |
+| D12 | 10 intentos fallidos bloquean 15 minutos, por IP y en memoria | Frena que adivinen la contraseña | Claude | **Al publicar:** detrás de un proxy todos pueden compartir IP y bloquearse juntos |
+| D13 | No hay botón para cerrar sesión | El PRD no lo pide | Claude | Si se usan celulares compartidos |
+
+## T4. Base de datos separada para tests
+
+24/12/2026 · `1f8e26a`
+
+**Cambios:** los tests de la API usan `cafe_test`, que se crea y migra sola antes de correrlos.
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D14 | Base `cafe_test` en el mismo PostgreSQL; solo se aceptan nombres terminados en `_test` | Los tests van a escribir y borrar datos sin tocar los de desarrollo | Equipo (separarla); Claude (cómo) | Al sumar integración continua |
+| D15 | Los archivos de test de la API corren de a uno | Comparten una sola base | Claude | Si los tests se vuelven lentos |
+
+## Decisiones de producto
+
+| ID | Decisión | Quién | Fecha |
+| --- | --- | --- | --- |
+| D16 | Los botones rápidos no cargan cantidad; solo el texto libre | Equipo | 24/12/2026 |
+
+## Pendiente de verificar
+
+- G4 no está marcado: faltan los endpoints de datos y sus tests.
+- La pantalla se probó en Chrome a 375 px, no en un celular real.
+- Para publicar falta elegir hosting. La app necesita HTTPS y `NODE_ENV=production` para que la cookie viaje solo cifrada.

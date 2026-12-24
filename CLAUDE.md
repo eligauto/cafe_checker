@@ -4,10 +4,13 @@ Web app con una lista compartida para la cocina de un café: el chef que cierra 
 
 - Qué construir y por qué: `docs/PRD.md`
 - Criterios comprobables y su estado: `docs/acceptance.md`
+- Qué se hizo y qué se decidió, por tarea: `docs/changelog.md`
 
 ## Stack
 
-Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), PostgreSQL. - API: Drizzle como ORM; esquema en `apps/api/src/db/schema.ts`, migraciones en `apps/api/drizzle/`, configuración en `apps/api/src/config.ts`. Rutas bajo `/api`.
+Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), PostgreSQL.
+
+- API: Drizzle como ORM; esquema en `apps/api/src/db/schema.ts`, migraciones en `apps/api/drizzle/`, configuración en `apps/api/src/config.ts`. Rutas bajo `/api`.
 - Web: Vite. En desarrollo redirige `/api` a la API (puerto 3000).
 - Tests con Vitest. TypeScript está fijado en 6.0 porque `typescript-eslint` todavía no soporta la 7.
 - La API usa módulos ES: los imports relativos llevan extensión `.js`.
@@ -15,7 +18,7 @@ Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), Postgre
 
 ## Comandos
 
-- `pnpm db:up` y `pnpm db:migrate`: levantan PostgreSQL en Docker y aplican las migraciones. Los tests de la API necesitan la base corriendo.
+- `pnpm db:up` y `pnpm db:migrate`: levantan PostgreSQL en Docker y aplican las migraciones. Los tests de la API necesitan PostgreSQL corriendo y usan su propia base, `cafe_test`, que se crea y migra sola.
 - `pnpm dev`: API en el puerto 3000 y web en el 5173.
 - `pnpm --filter api run db:generate`: genera una migración después de cambiar el esquema.
 - `./scripts/check.sh`: typecheck, lint y tests. Un hook lo corre al terminar cada turno si cambió algún archivo.
@@ -40,3 +43,4 @@ Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), Postgre
 2. `./scripts/check.sh` pasa.
 3. Si cambió una pantalla, se probó en el navegador a tamaño celular.
 4. `docs/acceptance.md` refleja el estado real.
+5. `docs/changelog.md` tiene la tarea, con sus decisiones y quién las tomó.
