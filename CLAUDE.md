@@ -7,10 +7,16 @@ Web app con una lista compartida para la cocina de un café: el chef que cierra 
 
 ## Stack
 
-Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), PostgreSQL. Todavía no hay código; actualizá esta sección cuando exista.
+Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), PostgreSQL. - API: Drizzle como ORM; esquema en `apps/api/src/db/schema.ts`, migraciones en `apps/api/drizzle/`, configuración en `apps/api/src/config.ts`. Rutas bajo `/api`.
+- Web: Vite. En desarrollo redirige `/api` a la API (puerto 3000).
+- Tests con Vitest. TypeScript está fijado en 6.0 porque `typescript-eslint` todavía no soporta la 7.
+- La API usa módulos ES: los imports relativos llevan extensión `.js`.
 
 ## Comandos
 
+- `pnpm db:up` y `pnpm db:migrate`: levantan PostgreSQL en Docker y aplican las migraciones. Los tests de la API necesitan la base corriendo.
+- `pnpm dev`: API en el puerto 3000 y web en el 5173.
+- `pnpm --filter api run db:generate`: genera una migración después de cambiar el esquema.
 - `./scripts/check.sh`: typecheck, lint y tests. Un hook lo corre al terminar cada turno si cambió algún archivo.
 - El `package.json` raíz tiene que definir los scripts `typecheck`, `lint` y `test`, y cada uno debe cubrir todos los workspaces.
 

@@ -1,0 +1,18 @@
+# Base de datos para desarrollo y tests. Las credenciales son solo locales.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: cafe
+      POSTGRES_PASSWORD: cafe
+      POSTGRES_DB: cafe
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'cafe']
+      interval: 2s
+      retries: 30
+volumes:
+  db-data:
