@@ -95,6 +95,6 @@ Limitaciones previstas en esta versión:
 - [ ] ¿Faltan o sobran ítems en los botones rápidos?
 - [ ] ¿El que abre también necesita anotar cosas durante el día?
 - [ ] ¿Hace falta una nota libre, como "mañana hacemos muesli juntos"?
-- [ ] ¿Alcanza con una contraseña compartida del equipo para entrar?
+- [x] ¿Alcanza con una contraseña compartida del equipo para entrar? Sí para el MVP, en una variable de entorno; más adelante, usuarios individuales.
 - [ ] ¿Dónde se va a hospedar y quién paga, si tiene costo?
 - [ ] ¿Cuánto historial se quiere consultar?

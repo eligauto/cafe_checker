@@ -11,6 +11,7 @@ Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), Postgre
 - Web: Vite. En desarrollo redirige `/api` a la API (puerto 3000).
 - Tests con Vitest. TypeScript está fijado en 6.0 porque `typescript-eslint` todavía no soporta la 7.
 - La API usa módulos ES: los imports relativos llevan extensión `.js`.
+- Acceso: `APP_PASSWORD` (sin ella la API no arranca; en local va en `apps/api/.env`). Toda ruta exige sesión salvo las marcadas con `@Public()`, en `apps/api/src/auth/`.
 
 ## Comandos
 
