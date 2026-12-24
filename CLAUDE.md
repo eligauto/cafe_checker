@@ -17,10 +17,11 @@ Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), Postgre
 ## Reglas
 
 - La interfaz va en inglés. La documentación y la conversación, en español. El código, en inglés.
+- Los commits siguen Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`), con el mensaje en inglés.
 - Diseñá primero para el celular: uso con una mano, en la cocina, con botones grandes.
 - No agregues nada de "Queda afuera" del PRD. "Pancake of the day" es solo un botón rápido; la rotación de sabores queda afuera.
 - Las preguntas abiertas del PRD las decide el usuario. Si una bloquea la tarea, preguntá; si no, elegí lo más simple y avisá.
-- Las fechas (`date`, "hoy", el corte de las 12:00) se calculan en la zona horaria del café, nunca en la del servidor ni en UTC. Va en una sola variable de configuración; su valor está sin definir.
+- Las fechas (`date`, "hoy", el corte de las 12:00) se calculan en la zona horaria del café, nunca en la del servidor ni en UTC. El café está en Copenhague: `Europe/Copenhagen`. Va en una sola variable de configuración.
 - La regla de no duplicar se aplica en la API y de forma atómica: dos chefs pueden tocar el mismo botón a la vez.
 - Cada ítem se crea, tilda y borra por separado. Nunca se guarda la lista entera, porque pisaría lo que anotó otro.
 - El usuario actual y su rol salen de un único punto por app. `createdBy` y `doneBy` quedan en null por ahora.
