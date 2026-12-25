@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from './App.js';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 interface Item {
@@ -14,7 +15,7 @@ interface Item {
 }
 
 /** A stand-in for the API that keeps items in memory. */
-function stubApi({ session = [200], login = 204, saveStatus = 201 } = {}) {
+function stubApi({ session = [200], login = 204, saveStatus = 201, home = 'closing' } = {}) {
   const items: (Item & { id: string })[] = [];
   const reply = (status: number, body?: unknown) =>
     Promise.resolve({ status, ok: status < 300, json: () => Promise.resolve(body) });
@@ -24,6 +25,7 @@ function stubApi({ session = [200], login = 204, saveStatus = 201 } = {}) {
       return reply(session.length > 1 ? session.shift()! : session[0]!);
     }
     if (url === '/api/auth/login') return reply(login);
+    if (url === '/api/home') return reply(200, { screen: home });
     if (url === '/api/opening') {
       const todo = items
         .filter((item) => item.type === 'todo')
@@ -63,7 +65,8 @@ function stubApi({ session = [200], login = 204, saveStatus = 201 } = {}) {
     });
   });
   vi.stubGlobal('fetch', fetch);
-  return fetch;
+  /** `items` and `done` are the shared list: change them to act as another phone. */
+  return Object.assign(fetch, { items, done });
 }
 
 async function submitPassword(password: string) {
@@ -304,4 +307,86 @@ it('O4: unticks the task and says so when saving fails', async () => {
   fireEvent.click(box);
   expect((await screen.findByRole('alert')).textContent).toBe('Could not save. Try again.');
   await vi.waitFor(() => expect(box.checked).toBe(false));
+});
+
+it.each([
+  ['opening', 'To do today'],
+  ['closing', 'What is ready'],
+])('G1: starts on the screen the café clock says (%s)', async (home, heading) => {
+  stubApi({ home });
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: heading })).toBeDefined();
+});
+
+const nextRefresh = () => act(() => vi.advanceTimersByTimeAsync(5000));
+
+it('G2: shows what another phone adds and removes, without reloading', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const api = stubApi();
+  render(<App />);
+  const list = await section('What is ready');
+  fireEvent.change(list.getByLabelText('Something else'), { target: { value: 'half typed' } });
+
+  api.items.push({ id: 'other', type: 'ready', text: 'Soup' });
+  await nextRefresh();
+  expect(addedItems(list)).toEqual(['Soup']);
+  // Refreshing leaves alone what this chef is writing.
+  expect(list.getByLabelText<HTMLInputElement>('Something else').value).toBe('half typed');
+
+  api.items.length = 0;
+  await nextRefresh();
+  expect(addedItems(list)).toEqual([]);
+});
+
+it('G2: shows on Opening what another phone ticks', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const api = stubApi({ home: 'opening' });
+  api.items.push({ id: 'a', type: 'todo', text: 'Boil eggs' });
+  render(<App />);
+  const box = await screen.findByRole<HTMLInputElement>('checkbox', { name: /Boil eggs/ });
+
+  api.done.add('a');
+  await nextRefresh();
+  expect(box.checked).toBe(true);
+});
+
+it('G2: a refresh does not undo a tick that is still being saved', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const api = stubApi({ home: 'opening' });
+  api.items.push({ id: 'a', type: 'todo', text: 'Boil eggs' });
+  render(<App />);
+  const box = await screen.findByRole<HTMLInputElement>('checkbox', { name: /Boil eggs/ });
+
+  api.mockImplementationOnce(() => new Promise(() => {})); // the save never answers
+  fireEvent.click(box);
+  await nextRefresh();
+  expect(box.checked).toBe(true);
+});
+
+it('G2: says when the list cannot be refreshed, until it can again', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const api = stubApi();
+  render(<App />);
+  const list = await section('What is ready');
+
+  api.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+  await nextRefresh();
+  expect(screen.getByRole('alert').textContent).toBe('Cannot reach the kitchen list.');
+  expect(list.getByRole('button', { name: 'Tuna' })).toBeDefined();
+
+  await nextRefresh();
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+it('G2: refreshes at once when the phone is picked up again', async () => {
+  const api = stubApi();
+  render(<App />);
+  const list = await section('What is ready');
+  const hidden = vi.spyOn(document, 'hidden', 'get');
+
+  api.items.push({ id: 'other', type: 'ready', text: 'Soup' });
+  hidden.mockReturnValue(false);
+  fireEvent(document, new Event('visibilitychange'));
+  await vi.waitFor(() => expect(addedItems(list)).toEqual(['Soup']));
+  hidden.mockRestore();
 });

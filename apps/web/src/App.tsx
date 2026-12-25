@@ -1,18 +1,26 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getSession, type Session } from './api.js';
+import { getHome, getSession, type Screen, type Session } from './api.js';
 import { Closing } from './Closing.js';
 import { LoginForm } from './LoginForm.js';
 import { Opening } from './Opening.js';
 
-const screens = { opening: 'Opening', closing: 'Closing' } as const;
+const screens: Record<Screen, string> = { opening: 'Opening', closing: 'Closing' };
 
 export function App() {
   const [session, setSession] = useState<Session | 'checking'>('checking');
-  const [screen, setScreen] = useState<keyof typeof screens>('closing');
+  const [screen, setScreen] = useState<Screen>();
   const signOut = useCallback(() => setSession('signed-out'), []);
 
   useEffect(() => {
     if (session === 'checking') void getSession().then(setSession);
+  }, [session]);
+
+  useEffect(() => {
+    if (session !== 'signed-in') return;
+    void getHome().then((home) => {
+      // A tab the chef has already tapped wins over the clock.
+      setScreen((chosen) => chosen ?? (typeof home === 'string' ? 'closing' : home.screen));
+    });
   }, [session]);
 
   return (
@@ -22,7 +30,7 @@ export function App() {
       {session === 'signed-in' && (
         <>
           <nav>
-            {(Object.keys(screens) as (keyof typeof screens)[]).map((key) => (
+            {(Object.keys(screens) as Screen[]).map((key) => (
               <button
                 key={key}
                 type="button"
@@ -33,11 +41,8 @@ export function App() {
               </button>
             ))}
           </nav>
-          {screen === 'opening' ? (
-            <Opening onSignedOut={signOut} />
-          ) : (
-            <Closing onSignedOut={signOut} />
-          )}
+          {screen === 'opening' && <Opening onSignedOut={signOut} />}
+          {screen === 'closing' && <Closing onSignedOut={signOut} />}
         </>
       )}
       {session === 'unreachable' && (

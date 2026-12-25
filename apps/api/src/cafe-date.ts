@@ -10,3 +10,15 @@ export function cafeToday(now = new Date()): string {
     day: '2-digit',
   }).format(now);
 }
+
+/** Before this hour, café time, the app starts on Opening; from it on, on Closing. */
+const CLOSING_FROM_HOUR = 14;
+
+export function cafeScreen(now = new Date()): 'opening' | 'closing' {
+  const hour = new Intl.DateTimeFormat('en-GB', {
+    timeZone: config.cafeTimeZone,
+    hour: '2-digit',
+    hourCycle: 'h23',
+  }).format(now);
+  return Number(hour) < CLOSING_FROM_HOUR ? 'opening' : 'closing';
+}

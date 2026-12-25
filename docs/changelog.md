@@ -93,7 +93,19 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 | D26 | Cada tarea muestra su fecha, también las de ayer | Se ve de un vistazo cuáles vienen atrasadas | Claude | Si la fecha molesta |
 | D27 | Las tildadas quedan en su lugar, tachadas | La lista no salta mientras se trabaja | Claude | Si conviene mandarlas al final |
 | D28 | Opening no tiene "remove" ni permite anotar | El PRD los pone en Closing; si el que abre anota es una pregunta abierta | Claude | Al responder esa pregunta |
-| D29 | La app abre en Closing hasta implementar G1 | El corte de las 12:00 es un criterio aparte | Claude | Con G1 |
+| D29 | Reemplazada por D31: la app abría siempre en Closing | | Claude | |
+
+## T8. Pantalla según la hora y actualización entre celulares (G1, G2)
+
+25/12/2026
+
+**Cambios:** la app abre en Opening antes de las 14:00 y en Closing después (`GET /api/home`), y las dos pantallas se actualizan solas.
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D31 | La pantalla inicial la decide la API con el reloj del café | No depende de la hora de cada celular | Claude | |
+| D32 | La pantalla se elige solo al cargar la app; si queda abierta, no cambia sola | Que no salte mientras alguien está anotando | Claude | Si los celulares quedan con la app abierta de un día para otro |
+| D33 | Se consulta cada 5 segundos, solo con la app a la vista, y al volver a ella | Alcanza para "pocos segundos" sin gastar batería de más | Claude | Si el hosting cobra por pedido |
 
 ## Decisiones de producto
 
@@ -104,6 +116,5 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 
 ## Pendiente de verificar
 
-- Lo que anota otro celular se ve recién al recargar o al agregar algo (G2).
 - La pantalla se probó en Chrome a 375 px, no en un celular real.
 - Para publicar falta elegir hosting. La app necesita HTTPS y `NODE_ENV=production` para que la cookie viaje solo cifrada.

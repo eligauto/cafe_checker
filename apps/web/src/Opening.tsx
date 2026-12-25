@@ -17,23 +17,21 @@ const withTick = (data: OpeningData, id: string, done: boolean): OpeningData => 
 };
 
 export function Opening({ onSignedOut }: { onSignedOut: () => void }) {
-  const { data, error, setError, load, update } = useKitchenData(getOpening, onSignedOut);
+  const { data, error, load, save } = useKitchenData(getOpening, onSignedOut);
 
-  async function tick(id: string, done: boolean) {
-    setError(undefined);
-    update((current) => withTick(current, id, done));
-    const result = await setDone(id, done);
-    if (result === 'signed-out') return onSignedOut();
-    if (result === 'unreachable') setError('Could not save. Try again.');
-    await load();
-  }
+  const tick = (id: string, done: boolean) =>
+    save(
+      (current) => withTick(current, id, done),
+      () => setDone(id, done),
+      'Could not save. Try again.',
+    );
 
   return (
     <>
       {error && (
         <LoadError
           message={error}
-          onRetry={data ? undefined : () => (setError(undefined), void load())}
+          onRetry={data ? undefined : () => void load()}
         />
       )}
       {data && (

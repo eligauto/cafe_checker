@@ -39,6 +39,10 @@ export interface OpeningData {
 
 export const getOpening = () => getJson<OpeningData>('/api/opening');
 
+export type Screen = 'opening' | 'closing';
+
+export const getHome = () => getJson<{ screen: Screen }>('/api/home');
+
 export async function setDone(id: string, done: boolean): Promise<'ok' | Failure> {
   try {
     const response = await fetch(`/api/items/${id}`, {
