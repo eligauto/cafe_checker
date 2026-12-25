@@ -7,9 +7,11 @@ interface Props {
   quickButtons: string[];
   /** Resolves to true when the item was saved. */
   onAdd: (text: string, qty?: string) => Promise<boolean>;
+  onQuickAdd: (text: string) => void;
+  onRemove: (id: string) => void;
 }
 
-export function ItemList({ title, items, quickButtons, onAdd }: Props) {
+export function ItemList({ title, items, quickButtons, onAdd, onQuickAdd, onRemove }: Props) {
   const id = useId();
   const [text, setText] = useState('');
   const [qty, setQty] = useState('');
@@ -35,14 +37,24 @@ export function ItemList({ title, items, quickButtons, onAdd }: Props) {
       ) : (
         <ul>
           {items.map((item) => (
-            <li key={item.id}>{item.qty ? `${item.text} (${item.qty})` : item.text}</li>
+            <li key={item.id}>
+              <span>{item.qty ? `${item.text} (${item.qty})` : item.text}</span>
+              <button
+                type="button"
+                className="remove"
+                aria-label={`Remove ${item.text}`}
+                onClick={() => onRemove(item.id)}
+              >
+                remove
+              </button>
+            </li>
           ))}
         </ul>
       )}
 
       <div className="quick" role="group" aria-label="Quick add">
         {quickButtons.map((label) => (
-          <button key={label} type="button" onClick={() => void onAdd(label)}>
+          <button key={label} type="button" onClick={() => onQuickAdd(label)}>
             {label}
           </button>
         ))}

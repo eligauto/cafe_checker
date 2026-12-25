@@ -101,6 +101,98 @@ it.each([
   expect((await add({ type: 'todo', text: 'Soup' })).body.date).toBe(date);
 });
 
+const tap = (type: 'ready' | 'todo', text: string) => add({ type, text, quick: true });
+const remove = (id: string) =>
+  request(app.getHttpServer()).delete(`/api/items/${id}`).set('Cookie', cookie);
+
+it('C4: a quick button does not repeat a pending task, even from another day', async () => {
+  setClock('2026-12-24T17:00:00Z');
+  const first = await tap('todo', 'Boil eggs');
+  expect(first.status).toBe(201);
+
+  setClock('2026-12-26T17:00:00Z');
+  const again = await tap('todo', 'Boil eggs');
+  expect(again.status).toBe(200);
+  expect(again.body.id).toBe(first.body.id);
+  expect(texts((await list()).todo)).toEqual(['Boil eggs']);
+});
+
+it('C4: a quick button also sees a task typed by hand, whatever its capitals', async () => {
+  await add({ type: 'todo', text: 'boil EGGS', qty: '12' });
+  await tap('todo', 'Boil eggs');
+  expect(texts((await list()).todo)).toEqual(['boil EGGS']);
+});
+
+it('C4: a quick button adds a task again once it has been done', async () => {
+  await tap('todo', 'Boil eggs');
+  await app.get<Database>(DB).execute(sql`update items set done = true, done_at = now()`);
+  expect((await tap('todo', 'Boil eggs')).status).toBe(201);
+});
+
+it('C4: typing by hand can repeat an item', async () => {
+  await tap('todo', 'Boil eggs');
+  expect((await add({ type: 'todo', text: 'Boil eggs', qty: '6' })).status).toBe(201);
+  expect((await list()).todo).toHaveLength(2);
+});
+
+it('C5: a quick button does not repeat what is already ready today, but does the next day', async () => {
+  // 23:30 in Copenhagen is still the 24th; 00:30 is already the 25th.
+  setClock('2026-12-24T08:00:00Z');
+  await tap('ready', 'Tuna');
+  setClock('2026-12-24T22:30:00Z');
+  expect((await tap('ready', 'Tuna')).status).toBe(200);
+  expect((await list()).ready).toHaveLength(1);
+
+  setClock('2026-12-24T23:30:00Z');
+  expect((await tap('ready', 'Tuna')).status).toBe(201);
+});
+
+it('C6: the same item can be on both lists', async () => {
+  expect((await tap('ready', 'Cut tomatoes')).status).toBe(201);
+  expect((await tap('todo', 'Cut tomatoes')).status).toBe(201);
+  const body = await list();
+  expect(texts(body.ready)).toEqual(['Cut tomatoes']);
+  expect(texts(body.todo)).toEqual(['Cut tomatoes']);
+});
+
+it.each(['ready', 'todo'] as const)(
+  'C7: simultaneous taps on a %s button create one item',
+  async (type) => {
+    const responses = await Promise.all(Array.from({ length: 10 }, () => tap(type, 'Tuna')));
+    expect((await list())[type]).toHaveLength(1);
+    expect(responses.filter((response) => response.status === 201)).toHaveLength(1);
+    expect(new Set(responses.map((response) => response.body.id)).size).toBe(1);
+  },
+);
+
+it.each([
+  ['a non-boolean quick flag', { type: 'todo', text: 'Soup', quick: 'yes' }],
+  ['a quantity on a quick button', { type: 'todo', text: 'Soup', qty: '2', quick: true }],
+])('rejects %s', async (_, body) => {
+  expect((await add(body)).status).toBe(400);
+});
+
+it('C8: removes only that item', async () => {
+  const soup = await add({ type: 'todo', text: 'Soup' });
+  await add({ type: 'todo', text: 'Bread' });
+  expect((await remove(soup.body.id)).status).toBe(204);
+  expect(texts((await list()).todo)).toEqual(['Bread']);
+});
+
+it('C8: removing an item someone else already removed is not an error', async () => {
+  const soup = await add({ type: 'todo', text: 'Soup' });
+  await remove(soup.body.id);
+  expect((await remove(soup.body.id)).status).toBe(204);
+  expect((await remove('not-an-id')).status).toBe(400);
+});
+
+it('G4: does not remove items without a session', async () => {
+  const soup = await add({ type: 'todo', text: 'Soup' });
+  const response = await request(app.getHttpServer()).delete(`/api/items/${soup.body.id}`);
+  expect(response.status).toBe(401);
+  expect((await list()).todo).toHaveLength(1);
+});
+
 it('G4: does not list or create items without a session', async () => {
   const server = app.getHttpServer();
   expect((await request(server).get('/api/items')).status).toBe(401);

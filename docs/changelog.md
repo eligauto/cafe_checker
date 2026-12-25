@@ -26,7 +26,7 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 
 | ID | Decisión | Por qué | Quién | Cuándo revisarla |
 | --- | --- | --- | --- | --- |
-| D6 | Drizzle como ORM | Liviano y permite definir en SQL los índices contra duplicados | Claude | Antes de que haya muchas consultas; después cuesta más cambiarlo |
+| D6 | Drizzle como ORM | Liviano y permite usar SQL directo (ver D21) | Claude | Antes de que haya muchas consultas; después cuesta más cambiarlo |
 | D7 | TypeScript 6.0 en lugar de 7 | `typescript-eslint` todavía no soporta la 7 | Claude | Cuando la soporte |
 | D8 | Reemplazada por D14: los tests usaban la base de desarrollo | | Claude | |
 
@@ -68,6 +68,19 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 | D19 | Las dos listas van en una sola pantalla, una debajo de la otra | Lo más simple | Claude | Probándolo en la cocina: para llegar a la segunda hay que bajar bastante |
 | D20 | Los botones rápidos están fijos en el código de la web | El PRD da una lista cerrada | Claude | Si cambian seguido o hay que editarlos desde la app |
 
+## T6. Sin duplicados y "remove" (C4 a C8)
+
+25/12/2026
+
+**Cambios:** los botones rápidos no repiten ítems, aunque se toquen a la vez desde dos celulares, y cada ítem tiene un botón "remove" (`DELETE /api/items/:id`).
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D21 | Los toques simultáneos se ordenan con un bloqueo en PostgreSQL (`pg_advisory_xact_lock`), no con un índice único | El texto libre sí puede repetir un ítem; un índice lo impediría | Claude | Si la base deja de ser PostgreSQL |
+| D22 | Un botón no repite un ítem escrito a mano, sin distinguir mayúsculas | "boil eggs" y "Boil eggs" son la misma tarea | Claude | Si hace falta tratar como iguales variantes como "Eggs boiled" |
+| D23 | Escribir a mano siempre agrega, aunque ya exista | La regla del PRD habla de los botones rápidos, y permite cargar otra cantidad | Claude | Si aparecen repetidos en la cocina |
+| D24 | "remove" no tiene confirmación ni deshacer | Lo pide el PRD | Equipo | Si se borran cosas sin querer |
+
 ## Decisiones de producto
 
 | ID | Decisión | Quién | Fecha |
@@ -76,8 +89,7 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 
 ## Pendiente de verificar
 
-- G4 no está marcado: faltan tildar (O4) y borrar (C8) con sus tests.
-- Los botones rápidos todavía duplican ítems: se resuelve con C4, C5 y C7.
+- G4 no está marcado: falta tildar (O4) con su test.
 - Lo que anota otro celular se ve recién al recargar o al agregar algo (G2).
 - La pantalla se probó en Chrome a 375 px, no en un celular real.
 - Para publicar falta elegir hosting. La app necesita HTTPS y `NODE_ENV=production` para que la cookie viaje solo cifrada.

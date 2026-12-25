@@ -8,11 +8,13 @@ export interface NewItem {
   type: (typeof itemType.enumValues)[number];
   text: string;
   qty: string | null;
+  /** Added with a quick button, which must not repeat an item. */
+  quick: boolean;
 }
 
 /** Validates the request body and returns it trimmed. */
 export function parseNewItem(body: unknown): NewItem {
-  const { type, text, qty } = (body ?? {}) as Record<string, unknown>;
+  const { type, text, qty, quick = false } = (body ?? {}) as Record<string, unknown>;
 
   const list = itemType.enumValues.find((value) => value === type);
   if (!list) throw new BadRequestException('Unknown list');
@@ -30,5 +32,8 @@ export function parseNewItem(body: unknown): NewItem {
     throw new BadRequestException(`Quantity can have up to ${MAX_QTY} characters`);
   }
 
-  return { type: list, text: name, qty: amount || null };
+  if (typeof quick !== 'boolean') throw new BadRequestException('Quick must be true or false');
+  if (quick && amount) throw new BadRequestException('Quick buttons carry no quantity');
+
+  return { type: list, text: name, qty: amount || null, quick };
 }

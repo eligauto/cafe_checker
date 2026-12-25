@@ -23,6 +23,13 @@ function stubApi({ session = [200], login = 204, saveStatus = 201 } = {}) {
       return reply(session.length > 1 ? session.shift()! : session[0]!);
     }
     if (url === '/api/auth/login') return reply(login);
+    if (init?.method === 'DELETE') {
+      if (saveStatus < 300) {
+        const index = items.findIndex((item) => url === `/api/items/${item.id}`);
+        if (index >= 0) items.splice(index, 1);
+      }
+      return reply(saveStatus);
+    }
     if (init?.method === 'POST') {
       if (saveStatus < 300) {
         items.push({ id: String(items.length), ...JSON.parse(String(init.body)) });
@@ -45,7 +52,11 @@ async function submitPassword(password: string) {
 
 const section = async (name: string) => within(await screen.findByRole('region', { name }));
 const addedItems = (list: Awaited<ReturnType<typeof section>>) =>
-  list.queryAllByRole('listitem').map((item) => item.textContent);
+  list.queryAllByRole('listitem').map((item) => item.querySelector('span')!.textContent);
+const sentBodies = (fetch: ReturnType<typeof stubApi>) =>
+  fetch.mock.calls
+    .filter(([url, init]) => url === '/api/items' && init?.method === 'POST')
+    .map(([, init]) => JSON.parse(String(init!.body)));
 
 it('G4: asks for the password when there is no session', async () => {
   stubApi({ session: [401] });
@@ -156,6 +167,52 @@ it('keeps what was typed and says so when saving fails', async () => {
 
   expect((await screen.findByRole('alert')).textContent).toBe('Could not save. Try again.');
   expect(text.value).toBe('Soup');
+});
+
+it('C4: tells the API which items come from a quick button', async () => {
+  const fetch = stubApi();
+  render(<App />);
+  const list = await section('What is ready');
+  fireEvent.click(list.getByRole('button', { name: 'Tuna' }));
+  await vi.waitFor(() => expect(addedItems(list)).toEqual(['Tuna']));
+  fireEvent.change(list.getByLabelText('Something else'), { target: { value: 'Soup' } });
+  fireEvent.click(list.getByRole('button', { name: 'Add' }));
+  await vi.waitFor(() => expect(addedItems(list)).toEqual(['Tuna', 'Soup']));
+
+  expect(sentBodies(fetch)).toEqual([
+    { type: 'ready', text: 'Tuna', quick: true },
+    { type: 'ready', text: 'Soup' },
+  ]);
+});
+
+it('C8: "remove" takes the item away at once, without asking', async () => {
+  const fetch = stubApi();
+  const confirm = vi.fn();
+  vi.stubGlobal('confirm', confirm);
+  render(<App />);
+  const list = await section('Left to do tomorrow');
+  fireEvent.click(list.getByRole('button', { name: 'Boil eggs' }));
+  const remove = await list.findByRole('button', { name: 'Remove Boil eggs' });
+  expect(remove.textContent).toBe('remove');
+
+  fireEvent.click(remove);
+  // Gone before the API has answered.
+  expect(addedItems(list)).toEqual([]);
+  expect(confirm).not.toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledWith('/api/items/0', { method: 'DELETE' });
+});
+
+it('C8: brings the item back and says so when removing fails', async () => {
+  const fetch = stubApi();
+  render(<App />);
+  const list = await section('What is ready');
+  fireEvent.click(list.getByRole('button', { name: 'Tuna' }));
+  const remove = await list.findByRole('button', { name: 'Remove Tuna' });
+
+  fetch.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+  fireEvent.click(remove);
+  expect((await screen.findByRole('alert')).textContent).toBe('Could not remove. Try again.');
+  await vi.waitFor(() => expect(addedItems(list)).toEqual(['Tuna']));
 });
 
 it('G4: asks for the password again when the session has ended', async () => {

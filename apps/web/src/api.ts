@@ -23,17 +23,27 @@ export async function listItems(): Promise<Lists | Failure> {
   }
 }
 
-export async function addItem(
-  type: ItemType,
-  text: string,
-  qty?: string,
-): Promise<'ok' | Failure> {
+export async function addItem(item: {
+  type: ItemType;
+  text: string;
+  qty?: string;
+  quick?: true;
+}): Promise<'ok' | Failure> {
   try {
     const response = await fetch('/api/items', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, text, qty }),
+      body: JSON.stringify(item),
     });
+    return response.ok ? 'ok' : failure(response.status);
+  } catch {
+    return 'unreachable';
+  }
+}
+
+export async function removeItem(id: string): Promise<'ok' | Failure> {
+  try {
+    const response = await fetch(`/api/items/${id}`, { method: 'DELETE' });
     return response.ok ? 'ok' : failure(response.status);
   } catch {
     return 'unreachable';

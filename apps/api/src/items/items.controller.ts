@@ -1,4 +1,16 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Res,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import { ItemsService } from './items.service.js';
 import { parseNewItem } from './new-item.js';
 
@@ -12,7 +24,15 @@ export class ItemsController {
   }
 
   @Post()
-  add(@Body() body: unknown) {
-    return this.items.add(parseNewItem(body));
+  async add(@Body() body: unknown, @Res({ passthrough: true }) response: Response) {
+    const { item, created } = await this.items.add(parseNewItem(body));
+    response.status(created ? HttpStatus.CREATED : HttpStatus.OK);
+    return item;
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.items.remove(id);
   }
 }
