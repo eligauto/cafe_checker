@@ -7,10 +7,11 @@ import {
   HttpStatus,
   Ip,
   Post,
+  Req,
   Res,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { config } from '../config.js';
 import { currentUser } from './current-user.js';
 import { LoginLimiter } from './login-limiter.js';
@@ -29,9 +30,12 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   login(
     @Body() body: { password?: unknown } | undefined,
-    @Ip() ip: string,
+    @Ip() socketIp: string,
+    @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): void {
+    const forwarded = config.clientIpHeader && request.headers[config.clientIpHeader];
+    const ip = typeof forwarded === 'string' ? forwarded : socketIp;
     if (this.limiter.isBlocked(ip)) {
       throw new HttpException('Too many attempts', HttpStatus.TOO_MANY_REQUESTS);
     }

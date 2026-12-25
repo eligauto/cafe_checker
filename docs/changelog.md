@@ -119,6 +119,19 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 | D35 | "En inglés" se comprueba con una lista de palabras permitidas | Cualquier texto nuevo en otro idioma falla; al sumar palabras hay que agregarlas a la lista | Claude | Si mantener la lista molesta |
 | D36 | Los controles deben medir al menos 48 px de alto | "Botones grandes", para usar con una mano | Claude | Probándolo en la cocina |
 
+## T10. Preparación para publicar en Railway
+
+25/12/2026
+
+**Cambios:** `Dockerfile`, la API sirve la web compilada, migraciones al arrancar, IP del visitante detrás del proxy y guía en [deploy.md](deploy.md).
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D37 | Todo en Railway, en un solo servicio | Sin otro proveedor, sin CORS y menos memoria | Equipo | Si el costo pasa de US$5 |
+| D38 | Se configura con `Dockerfile` y el panel, sin `railway.json` | Railway está retirando ese archivo | Claude | Si conviene pasar a su configuración como código |
+| D39 | La IP del visitante se lee de `X-Real-IP`, solo si `CLIENT_IP_HEADER` está definida | Sin eso, detrás del proxy todos se bloquearían juntos (D12) | Claude | Comprobarlo al publicar; el dato sale del foro de Railway, no de un contrato documentado |
+| D40 | Sin copias de seguridad automáticas | El plan Hobby no las incluye y los datos son listas del día | Claude | Si se quiere conservar historial |
+
 ## Decisiones de producto
 
 | ID | Decisión | Quién | Fecha |
@@ -129,4 +142,4 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 ## Pendiente de verificar
 
 - La app se probó en Chrome a 375 px, no en un celular real ni en Safari.
-- Para publicar falta elegir hosting. La app necesita HTTPS y `NODE_ENV=production` para que la cookie viaje solo cifrada.
+- Falta publicar en Railway y comprobar allí el bloqueo por IP y el consumo del mes.

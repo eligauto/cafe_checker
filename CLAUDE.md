@@ -4,6 +4,7 @@ Web app con una lista compartida para la cocina de un café: el chef que cierra 
 
 - Qué construir y por qué: `docs/PRD.md`
 - Criterios comprobables y su estado: `docs/acceptance.md`
+- Cómo se publica (Railway, `Dockerfile`): `docs/deploy.md`
 - Qué se hizo y qué se decidió, por tarea: `docs/changelog.md`
 
 ## Stack
