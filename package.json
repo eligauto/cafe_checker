@@ -10,12 +10,14 @@
     "build": "pnpm -r run build",
     "db:up": "docker compose up -d --wait",
     "db:migrate": "pnpm --filter api run db:migrate",
-    "typecheck": "pnpm -r run typecheck",
+    "typecheck": "pnpm -r run typecheck && tsc -p e2e/tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "pnpm -r run test"
+    "test": "pnpm -r run test && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "typescript": "~6.0.3",

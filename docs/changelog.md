@@ -107,6 +107,18 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 | D32 | La pantalla se elige solo al cargar la app; si queda abierta, no cambia sola | Que no salte mientras alguien está anotando | Claude | Si los celulares quedan con la app abierta de un día para otro |
 | D33 | Se consulta cada 5 segundos, solo con la app a la vista, y al volver a ella | Alcanza para "pocos segundos" sin gastar batería de más | Claude | Si el hosting cobra por pedido |
 
+## T9. Dos chefs a la vez y tamaño celular (G3, G5)
+
+25/12/2026
+
+**Cambios:** test de dos chefs anotando a la vez y test en navegador (Playwright) de idioma, ancho de 375 px y tamaño de los controles.
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D34 | Playwright con el Chrome instalado, dentro de `check.sh` | El ancho real no se puede medir sin un navegador | Claude | Si el chequeo de cada turno se vuelve lento, o al sumar integración continua |
+| D35 | "En inglés" se comprueba con una lista de palabras permitidas | Cualquier texto nuevo en otro idioma falla; al sumar palabras hay que agregarlas a la lista | Claude | Si mantener la lista molesta |
+| D36 | Los controles deben medir al menos 48 px de alto | "Botones grandes", para usar con una mano | Claude | Probándolo en la cocina |
+
 ## Decisiones de producto
 
 | ID | Decisión | Quién | Fecha |
@@ -116,5 +128,5 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 
 ## Pendiente de verificar
 
-- La pantalla se probó en Chrome a 375 px, no en un celular real.
+- La app se probó en Chrome a 375 px, no en un celular real ni en Safari.
 - Para publicar falta elegir hosting. La app necesita HTTPS y `NODE_ENV=production` para que la cookie viaje solo cifrada.

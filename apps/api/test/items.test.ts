@@ -267,6 +267,38 @@ it('O4: only existing tasks can be ticked', async () => {
   expect((await tick(tuna.body.id, 'yes')).status).toBe(400);
 });
 
+it('G3: two chefs noting different items at once keep them all', async () => {
+  const login = await request(app.getHttpServer())
+    .post('/api/auth/login')
+    .send({ password: 'test-password' });
+  const secondPhone = login.headers['set-cookie']![0]!.split(';')[0]!;
+  const fromSecond = (body: object) =>
+    request(app.getHttpServer()).post('/api/items').set('Cookie', secondPhone).send(body);
+  // The lists already have something in them.
+  await tap('todo', 'Make tuna');
+  await tap('ready', 'Muesli');
+
+  const responses = await Promise.all([
+    tap('todo', 'Boil eggs'),
+    fromSecond({ type: 'todo', text: 'Cook chicken', quick: true }),
+    add({ type: 'todo', text: 'Soup' }),
+    fromSecond({ type: 'todo', text: 'Bread' }),
+    tap('ready', 'Tuna'),
+    fromSecond({ type: 'ready', text: 'Eggs', quick: true }),
+  ]);
+
+  expect(responses.map((response) => response.status)).toEqual(Array(6).fill(201));
+  const body = await list();
+  expect(texts(body.todo).sort()).toEqual([
+    'Boil eggs',
+    'Bread',
+    'Cook chicken',
+    'Make tuna',
+    'Soup',
+  ]);
+  expect(texts(body.ready).sort()).toEqual(['Eggs', 'Muesli', 'Tuna']);
+});
+
 it('G4: does not show Opening or tick tasks without a session', async () => {
   const soup = await add({ type: 'todo', text: 'Soup' });
   const server = app.getHttpServer();

@@ -24,7 +24,7 @@ Salen de `docs/PRD.md`. Marcá uno solo cuando un test lo cubra y pase; el nombr
 
 - [x] **G1** A las 13:59 la app abre en Opening; a las 14:00, en Closing (hora del café).
 - [x] **G2** Lo que anota un celular aparece en otro en pocos segundos, sin recargar.
-- [ ] **G3** Dos chefs que anotan ítems distintos a la vez conservan ambos.
+- [x] **G3** Dos chefs que anotan ítems distintos a la vez conservan ambos.
 - [x] **G4** Sin la contraseña compartida, la API no deja ver, crear, tildar ni borrar.
-- [ ] **G5** Toda la interfaz está en inglés y se usa bien a 375 px de ancho, sin scroll horizontal.
+- [x] **G5** Toda la interfaz está en inglés y se usa bien a 375 px de ancho, sin scroll horizontal.
 - [x] **G6** Un ítem anotado a las 00:30 lleva la fecha de ese nuevo día en la hora del café.

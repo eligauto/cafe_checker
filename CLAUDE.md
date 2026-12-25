@@ -21,7 +21,7 @@ Monorepo con pnpm: `apps/web` (React + TypeScript), `apps/api` (NestJS), Postgre
 - `pnpm db:up` y `pnpm db:migrate`: levantan PostgreSQL en Docker y aplican las migraciones. Los tests de la API necesitan PostgreSQL corriendo y usan su propia base, `cafe_test`, que se crea y migra sola.
 - `pnpm dev`: API en el puerto 3000 y web en el 5173.
 - `pnpm --filter api run db:generate`: genera una migración después de cambiar el esquema.
-- `./scripts/check.sh`: typecheck, lint y tests. Un hook lo corre al terminar cada turno si cambió algún archivo.
+- `./scripts/check.sh`: typecheck, lint y tests, incluido el de navegador (`e2e/`, Playwright). Este necesita Chrome instalado y los puertos 3100 y 5273 libres; usa la base `cafe_e2e_test`. Un hook lo corre al terminar cada turno si cambió algún archivo.
 - El `package.json` raíz tiene que definir los scripts `typecheck`, `lint` y `test`, y cada uno debe cubrir todos los workspaces.
 
 ## Reglas

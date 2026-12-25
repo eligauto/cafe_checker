@@ -1,5 +1,8 @@
 node_modules/
 dist/
+dist-e2e/
+.e2e-web/
+test-results/
 coverage/
 *.log
 *.tsbuildinfo
