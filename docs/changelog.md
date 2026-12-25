@@ -81,6 +81,20 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 | D23 | Escribir a mano siempre agrega, aunque ya exista | La regla del PRD habla de los botones rápidos, y permite cargar otra cantidad | Claude | Si aparecen repetidos en la cocina |
 | D24 | "remove" no tiene confirmación ni deshacer | Lo pide el PRD | Equipo | Si se borran cosas sin querer |
 
+## T7. Opening (O1 a O4) y cierre de G4
+
+25/12/2026
+
+**Cambios:** pantalla de Opening con tareas, contador y lo listo; pestañas Opening/Closing; `GET /api/opening` y `PATCH /api/items/:id` para tildar.
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D25 | Una tarea tildada se puede destildar | Un toque por error no debería obligar a cargarla de nuevo | Claude | Si no se quiere permitir |
+| D26 | Cada tarea muestra su fecha, también las de ayer | Se ve de un vistazo cuáles vienen atrasadas | Claude | Si la fecha molesta |
+| D27 | Las tildadas quedan en su lugar, tachadas | La lista no salta mientras se trabaja | Claude | Si conviene mandarlas al final |
+| D28 | Opening no tiene "remove" ni permite anotar | El PRD los pone en Closing; si el que abre anota es una pregunta abierta | Claude | Al responder esa pregunta |
+| D29 | La app abre en Closing hasta implementar G1 | El corte de las 12:00 es un criterio aparte | Claude | Con G1 |
+
 ## Decisiones de producto
 
 | ID | Decisión | Quién | Fecha |
@@ -89,7 +103,6 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 
 ## Pendiente de verificar
 
-- G4 no está marcado: falta tildar (O4) con su test.
 - Lo que anota otro celular se ve recién al recargar o al agregar algo (G2).
 - La pantalla se probó en Chrome a 375 px, no en un celular real.
 - Para publicar falta elegir hosting. La app necesita HTTPS y `NODE_ENV=production` para que la cookie viaje solo cifrada.

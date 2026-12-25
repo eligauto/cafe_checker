@@ -193,6 +193,89 @@ it('G4: does not remove items without a session', async () => {
   expect((await list()).todo).toHaveLength(1);
 });
 
+const tick = (id: string, done: unknown = true) =>
+  request(app.getHttpServer()).patch(`/api/items/${id}`).set('Cookie', cookie).send({ done });
+const opening = async () =>
+  (await request(app.getHttpServer()).get('/api/opening').set('Cookie', cookie)).body;
+
+it('O1: shows the tasks and counts only the ones left', async () => {
+  const eggs = await add({ type: 'todo', text: 'Boil eggs' });
+  await add({ type: 'todo', text: 'Make tuna' });
+  expect((await tick(eggs.body.id)).status).toBe(200);
+  const body = await opening();
+  expect(texts(body.todo)).toEqual(['Boil eggs', 'Make tuna']);
+  expect(body.pending).toBe(1);
+});
+
+it('O2: shows what was ready on the latest day that has something ready', async () => {
+  setClock('2026-12-22T17:00:00Z');
+  await add({ type: 'ready', text: 'Muesli' });
+  setClock('2026-12-23T17:00:00Z');
+  await add({ type: 'ready', text: 'Tuna' });
+  await add({ type: 'ready', text: 'Eggs' });
+  // A later closing with only tasks does not hide the last ready list.
+  setClock('2026-12-24T17:00:00Z');
+  await add({ type: 'todo', text: 'Soup' });
+
+  setClock('2026-12-25T07:00:00Z');
+  const body = await opening();
+  expect(body.readyDate).toBe('2026-12-23');
+  expect(texts(body.ready)).toEqual(['Tuna', 'Eggs']);
+});
+
+it('O2: has no ready date when nothing was ever ready', async () => {
+  expect(await opening()).toEqual({ todo: [], pending: 0, ready: [], readyDate: null });
+});
+
+it('O3: an unticked task stays, with the day it was noted', async () => {
+  setClock('2026-12-22T17:00:00Z');
+  await add({ type: 'todo', text: 'Soup' });
+  setClock('2026-12-27T07:00:00Z');
+  const body = await opening();
+  expect(body.todo).toMatchObject([{ text: 'Soup', date: '2026-12-22', done: false }]);
+  expect(body.pending).toBe(1);
+});
+
+it('O4: a ticked task stays until the café day ends', async () => {
+  setClock('2026-12-23T17:00:00Z');
+  const soup = await add({ type: 'todo', text: 'Soup' });
+  setClock('2026-12-24T07:00:00Z');
+  const ticked = await tick(soup.body.id);
+  expect(ticked.body).toMatchObject({ done: true, doneAt: '2026-12-24T07:00:00.000Z' });
+
+  setClock('2026-12-24T22:59:00Z'); // 23:59 in Copenhagen
+  expect((await opening()).todo).toMatchObject([{ text: 'Soup', done: true }]);
+  // Ticking again from a phone that was behind keeps the first time.
+  expect((await tick(soup.body.id)).body.doneAt).toBe('2026-12-24T07:00:00.000Z');
+
+  setClock('2026-12-24T23:00:00Z'); // 00:00 on the 25th
+  expect((await opening()).todo).toEqual([]);
+});
+
+it('O4: a task ticked by mistake can be unticked', async () => {
+  const soup = await add({ type: 'todo', text: 'Soup' });
+  await tick(soup.body.id);
+  expect((await tick(soup.body.id, false)).body).toMatchObject({ done: false, doneAt: null });
+  expect((await opening()).pending).toBe(1);
+});
+
+it('O4: only existing tasks can be ticked', async () => {
+  const tuna = await add({ type: 'ready', text: 'Tuna' });
+  expect((await tick(tuna.body.id)).status).toBe(404);
+  expect((await tick('6f9619ff-8b86-4d01-b42d-00cf4fc964ff')).status).toBe(404);
+  expect((await tick('not-an-id')).status).toBe(400);
+  expect((await tick(tuna.body.id, 'yes')).status).toBe(400);
+});
+
+it('G4: does not show Opening or tick tasks without a session', async () => {
+  const soup = await add({ type: 'todo', text: 'Soup' });
+  const server = app.getHttpServer();
+  expect((await request(server).get('/api/opening')).status).toBe(401);
+  const ticked = await request(server).patch(`/api/items/${soup.body.id}`).send({ done: true });
+  expect(ticked.status).toBe(401);
+  expect((await opening()).pending).toBe(1);
+});
+
 it('G4: does not list or create items without a session', async () => {
   const server = app.getHttpServer();
   expect((await request(server).get('/api/items')).status).toBe(401);

@@ -51,6 +51,43 @@ li .remove {
   font-size: 1rem;
 }
 
+nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+nav [aria-current='page'] {
+  font-weight: 700;
+  background: CanvasText;
+  color: Canvas;
+}
+
+li label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+}
+
+li input[type='checkbox'] {
+  flex: none;
+  width: 2rem;
+  min-height: 2rem;
+  height: 2rem;
+}
+
+li small {
+  display: block;
+  opacity: 0.7;
+}
+
+li.done span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
 .quick {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

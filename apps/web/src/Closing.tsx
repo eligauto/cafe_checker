@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { addItem, listItems, removeItem, type ItemType, type Lists } from './api.js';
+import { addItem, listItems, removeItem, type ItemType } from './api.js';
 import { ItemList } from './ItemList.js';
+import { LoadError } from './LoadError.js';
+import { useKitchenData } from './useKitchenData.js';
 
 const lists: { type: ItemType; title: string; quickButtons: string[] }[] = [
   {
@@ -33,24 +34,7 @@ const lists: { type: ItemType; title: string; quickButtons: string[] }[] = [
 ];
 
 export function Closing({ onSignedOut }: { onSignedOut: () => void }) {
-  const [items, setItems] = useState<Lists>();
-  const [error, setError] = useState<string>();
-
-  const latestLoad = useRef(0);
-
-  const load = useCallback(async () => {
-    const request = ++latestLoad.current;
-    const result = await listItems();
-    // A slower, older answer must not bring back what has since been removed.
-    if (request !== latestLoad.current) return;
-    if (result === 'signed-out') onSignedOut();
-    else if (result === 'unreachable') setError('Cannot reach the kitchen list.');
-    else setItems(result);
-  }, [onSignedOut]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { data: items, error, setError, load, update } = useKitchenData(listItems, onSignedOut);
 
   async function add(item: Parameters<typeof addItem>[0]) {
     setError(undefined);
@@ -64,8 +48,7 @@ export function Closing({ onSignedOut }: { onSignedOut: () => void }) {
   async function remove(type: ItemType, id: string) {
     setError(undefined);
     // Take it off the screen first; the reload brings it back if removing failed.
-    latestLoad.current++;
-    setItems((lists) => lists && { ...lists, [type]: lists[type].filter((i) => i.id !== id) });
+    update((lists) => ({ ...lists, [type]: lists[type].filter((i) => i.id !== id) }));
     const result = await removeItem(id);
     if (result === 'signed-out') return onSignedOut();
     if (result === 'unreachable') setError('Could not remove. Try again.');
@@ -75,14 +58,10 @@ export function Closing({ onSignedOut }: { onSignedOut: () => void }) {
   return (
     <>
       {error && (
-        <div className="error">
-          <p role="alert">{error}</p>
-          {!items && (
-            <button type="button" onClick={() => (setError(undefined), void load())}>
-              Retry
-            </button>
-          )}
-        </div>
+        <LoadError
+          message={error}
+          onRetry={items ? undefined : () => (setError(undefined), void load())}
+        />
       )}
       {items &&
         lists.map(({ type, title, quickButtons }) => (

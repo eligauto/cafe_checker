@@ -18,11 +18,32 @@ function stubApi({ session = [200], login = 204, saveStatus = 201 } = {}) {
   const items: (Item & { id: string })[] = [];
   const reply = (status: number, body?: unknown) =>
     Promise.resolve({ status, ok: status < 300, json: () => Promise.resolve(body) });
+  const done = new Set<string>();
   const fetch = vi.fn((url: string, init?: RequestInit) => {
     if (url === '/api/auth/session') {
       return reply(session.length > 1 ? session.shift()! : session[0]!);
     }
     if (url === '/api/auth/login') return reply(login);
+    if (url === '/api/opening') {
+      const todo = items
+        .filter((item) => item.type === 'todo')
+        .map((item) => ({ ...item, date: '2026-12-22', done: done.has(item.id) }));
+      const ready = items.filter((item) => item.type === 'ready');
+      return reply(200, {
+        todo,
+        pending: todo.filter((item) => !item.done).length,
+        ready,
+        readyDate: ready.length ? '2026-12-23' : null,
+      });
+    }
+    if (init?.method === 'PATCH') {
+      const id = url.split('/').pop()!;
+      if (saveStatus < 300) {
+        if (JSON.parse(String(init.body)).done) done.add(id);
+        else done.delete(id);
+      }
+      return reply(saveStatus);
+    }
     if (init?.method === 'DELETE') {
       if (saveStatus < 300) {
         const index = items.findIndex((item) => url === `/api/items/${item.id}`);
@@ -221,4 +242,66 @@ it('G4: asks for the password again when the session has ended', async () => {
   const list = await section('What is ready');
   fireEvent.click(list.getByRole('button', { name: 'Tuna' }));
   expect(await screen.findByLabelText('Team password')).toBeDefined();
+});
+
+/** Notes items on Closing, then moves to Opening. */
+async function openingWith(ready: string[], todo: string[]) {
+  render(<App />);
+  for (const [name, labels] of [
+    ['What is ready', ready],
+    ['Left to do tomorrow', todo],
+  ] as const) {
+    const list = await section(name);
+    for (const label of labels) {
+      fireEvent.click(list.getByRole('button', { name: label }));
+      await vi.waitFor(() => expect(addedItems(list)).toContain(label));
+    }
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Opening' }));
+}
+
+it('O1: shows the tasks and how many are left', async () => {
+  stubApi();
+  await openingWith([], ['Boil eggs', 'Make tuna']);
+  expect(await screen.findByText('2 left to do')).toBeDefined();
+  expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+});
+
+it('O2: shows what was ready, with its date', async () => {
+  stubApi();
+  await openingWith(['Tuna'], []);
+  const ready = await section('Ready on 23 Dec');
+  expect(ready.getByRole('listitem').textContent).toBe('Tuna');
+});
+
+it('O3: shows the day each task was noted', async () => {
+  stubApi();
+  await openingWith([], ['Boil eggs']);
+  expect(await screen.findByText('Noted 22 Dec')).toBeDefined();
+});
+
+it('O4: ticking a task crosses it out and lowers the count', async () => {
+  const fetch = stubApi();
+  await openingWith([], ['Boil eggs']);
+  const box = await screen.findByRole<HTMLInputElement>('checkbox', { name: /Boil eggs/ });
+  fireEvent.click(box);
+
+  expect(box.checked).toBe(true);
+  expect(box.closest('li')!.className).toBe('done');
+  expect(screen.getByText('All done.')).toBeDefined();
+  expect(fetch).toHaveBeenCalledWith(
+    '/api/items/0',
+    expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ done: true }) }),
+  );
+});
+
+it('O4: unticks the task and says so when saving fails', async () => {
+  const fetch = stubApi();
+  await openingWith([], ['Boil eggs']);
+  const box = await screen.findByRole<HTMLInputElement>('checkbox', { name: /Boil eggs/ });
+
+  fetch.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+  fireEvent.click(box);
+  expect((await screen.findByRole('alert')).textContent).toBe('Could not save. Try again.');
+  await vi.waitFor(() => expect(box.checked).toBe(false));
 });

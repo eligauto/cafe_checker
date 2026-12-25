@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -7,6 +8,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Res,
 } from '@nestjs/common';
@@ -28,6 +30,14 @@ export class ItemsController {
     const { item, created } = await this.items.add(parseNewItem(body));
     response.status(created ? HttpStatus.CREATED : HttpStatus.OK);
     return item;
+  }
+
+  @Patch(':id')
+  setDone(@Param('id', ParseUUIDPipe) id: string, @Body() body: { done?: unknown } | undefined) {
+    if (typeof body?.done !== 'boolean') {
+      throw new BadRequestException('Done must be true or false');
+    }
+    return this.items.setDone(id, body.done);
   }
 
   @Delete(':id')
