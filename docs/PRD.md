@@ -25,6 +25,13 @@ La versión está lograda si el que abre sabe qué hacer solo mirando la app, si
 2. Al otro día, el que abre mira Opening.
 3. Tilda cada tarea a medida que la hace.
 
+### Horario de la cocina
+
+| Días | Abre | Cierra |
+| --- | --- | --- |
+| Lunes a viernes | 7:30 | 15:00 |
+| Sábado y domingo | 8:00 | 15:30 |
+
 ### Closing
 
 - Dos listas: **What is ready** y **Left to do tomorrow**.
@@ -44,7 +51,7 @@ La versión está lograda si el que abre sabe qué hacer solo mirando la app, si
 - Una tarea sin tildar sigue apareciendo los días siguientes, con la fecha en que se anotó.
 - Una tarea tildada queda tachada ese día y desaparece de la vista al siguiente.
 
-Antes de las 12:00 la app abre en Opening; después, en Closing.
+Antes de las 14:00 la app abre en Opening; después, en Closing.
 
 ## Arquitectura propuesta
 

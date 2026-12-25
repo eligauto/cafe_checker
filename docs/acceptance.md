@@ -22,7 +22,7 @@ Salen de `docs/PRD.md`. Marcá uno solo cuando un test lo cubra y pase; el nombr
 
 ## General
 
-- [ ] **G1** A las 11:59 la app abre en Opening; a las 12:00, en Closing (hora del café).
+- [ ] **G1** A las 13:59 la app abre en Opening; a las 14:00, en Closing (hora del café).
 - [ ] **G2** Lo que anota un celular aparece en otro en pocos segundos, sin recargar.
 - [ ] **G3** Dos chefs que anotan ítems distintos a la vez conservan ambos.
 - [x] **G4** Sin la contraseña compartida, la API no deja ver, crear, tildar ni borrar.

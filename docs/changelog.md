@@ -100,6 +100,7 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 | ID | Decisión | Quién | Fecha |
 | --- | --- | --- | --- |
 | D16 | Los botones rápidos no cargan cantidad; solo el texto libre | Equipo | 24/12/2026 |
+| D30 | El corte entre Opening y Closing pasa de las 12:00 a las 14:00, porque la cocina trabaja hasta las 15:00 o 15:30 | Equipo | 25/12/2026 |
 
 ## Pendiente de verificar
 
