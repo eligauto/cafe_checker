@@ -55,6 +55,19 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 | D14 | Base `cafe_test` en el mismo PostgreSQL; solo se aceptan nombres terminados en `_test` | Los tests van a escribir y borrar datos sin tocar los de desarrollo | Equipo (separarla); Claude (cómo) | Al sumar integración continua |
 | D15 | Los archivos de test de la API corren de a uno | Comparten una sola base | Claude | Si los tests se vuelven lentos |
 
+## T5. Closing: listas, botones rápidos y texto libre (C1, C2, C3, G6)
+
+25/12/2026
+
+**Cambios:** `GET` y `POST /api/items`, pantalla de Closing con las dos listas, y fecha de cada ítem según la hora del café.
+
+| ID | Decisión | Por qué | Quién | Cuándo revisarla |
+| --- | --- | --- | --- | --- |
+| D17 | "What is ready" muestra lo anotado hoy; "Left to do tomorrow", todo lo pendiente de cualquier día | Quien cierra ve lo que ya está anotado y no lo repite | Claude | Al hacer Opening, o si molestan pendientes viejos |
+| D18 | El texto admite hasta 200 caracteres y la cantidad hasta 20 | Evita pegados accidentales | Claude | Si alguna nota real no entra |
+| D19 | Las dos listas van en una sola pantalla, una debajo de la otra | Lo más simple | Claude | Probándolo en la cocina: para llegar a la segunda hay que bajar bastante |
+| D20 | Los botones rápidos están fijos en el código de la web | El PRD da una lista cerrada | Claude | Si cambian seguido o hay que editarlos desde la app |
+
 ## Decisiones de producto
 
 | ID | Decisión | Quién | Fecha |
@@ -63,6 +76,8 @@ Qué se hizo en cada tarea y qué se decidió, para poder cambiarlo, mejorarlo o
 
 ## Pendiente de verificar
 
-- G4 no está marcado: faltan los endpoints de datos y sus tests.
+- G4 no está marcado: faltan tildar (O4) y borrar (C8) con sus tests.
+- Los botones rápidos todavía duplican ítems: se resuelve con C4, C5 y C7.
+- Lo que anota otro celular se ve recién al recargar o al agregar algo (G2).
 - La pantalla se probó en Chrome a 375 px, no en un celular real.
 - Para publicar falta elegir hosting. La app necesita HTTPS y `NODE_ENV=production` para que la cookie viaje solo cifrada.
